@@ -1,6 +1,7 @@
 import express from "express";
 import "dotenv/config";
 import connectDB from "./config/db.js";
+import Habit from "./models/Habit.js"
 
 const app = express();
 
@@ -12,12 +13,21 @@ app.get("/", (req, res) => {
   res.send("Welcome to Habit Tracker API!");
 });
 
-app.get("/api/habits", (req,res) => {
-  res.status(200).json({
-    success: true,
-    message: "Habits retrieved successfully",
-    data: []
-  });
+app.get("/api/habits", async (req,res) => {
+  try {
+    const habits = await Habit.find();
+
+    res.status(200).json({
+      success:true,
+      message: "Habits retrieved successfully",
+      data: habits
+    });
+  } catch(error) {
+    res.status(500).json({
+      success:false,
+      message: error.message
+    });
+  }
 });
 
 app.get("/api/habits/:id", (req,res) => {
@@ -32,18 +42,28 @@ app.get("/api/habits/:id", (req,res) => {
   });
 });
 
-app.post("/api/habits", (req,res) => {
-  const { name, description, frequency } = req.body;
-
-  res.status(201).json({
-    success: true,
-    message: "Habit received successfully",
-    data: {
+app.post("/api/habits", async (req,res) => {
+  try {
+    const { name, description, frequency } = req.body;
+    
+    const newHabit = await Habit.create({
       name,
       description,
       frequency
-    }
-  });
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Habit created successfully",
+      data: newHabit
+    });
+
+  } catch(error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
 });
 
 const startServer = async () => {
