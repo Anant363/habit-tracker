@@ -90,6 +90,33 @@ app.patch("/api/habits/:id", async (req, res) => {
   }
 });
 
+app.delete("/api/habits/:id", async (req, res) => {
+  try {
+    const habitId = req.params.id;
+
+    const deletedHabit = await Habit.findByIdAndDelete(habitId);
+
+    if (!deletedHabit) {
+      return res.status(404).json({
+        success: false,
+        message: "Habit not found"
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Habit deleted successfully",
+      data: deletedHabit
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+});
+
 app.post("/api/habits", async (req,res) => {
   try {
     const { name, description, frequency } = req.body;
