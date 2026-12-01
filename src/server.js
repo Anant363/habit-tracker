@@ -56,6 +56,40 @@ app.get("/api/habits/:id", async (req,res) => {
   }
 });
 
+app.patch("/api/habits/:id", async (req, res) => {
+  try {
+    const habitId = req.params.id;
+
+    const updatedHabit = await Habit.findByIdAndUpdate(
+      habitId,
+      req.body,
+      {
+        returnDocument: "after",
+        runValidators: true
+      }
+    );
+
+    if (!updatedHabit) {
+      return res.status(404).json({
+        success: false,
+        message: "Habit not found"
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Habit updated successfully",
+      data: updatedHabit
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+});
+
 app.post("/api/habits", async (req,res) => {
   try {
     const { name, description, frequency } = req.body;
